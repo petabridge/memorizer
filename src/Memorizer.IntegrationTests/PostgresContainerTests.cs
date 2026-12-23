@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 using PostgMem.Tools;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Memorizer.IntegrationTests;
 

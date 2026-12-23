@@ -1,5 +1,4 @@
 using System.Text.Json;
-using FluentAssertions;
 using Memorizer.Extensions;
 using Memorizer.Models;
 using Memorizer.Services;
@@ -30,13 +29,13 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
         _fixture = fixture;
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         // Clean up provider_settings before each test (in case a prior run leaked rows).
         await CleanProviderSettingsAsync();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (_host != null)
         {
@@ -123,14 +122,14 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
 
         // Assert - Check that configuration was updated from database
         var config = _host.Services.GetRequiredService<IConfiguration>();
-        config["Embeddings:ApiUrl"].Should().Be(customApiUrl);
-        config["Embeddings:Model"].Should().Be(customModel);
+        Assert.Equal(customApiUrl, config["Embeddings:ApiUrl"]);
+        Assert.Equal(customModel, config["Embeddings:Model"]);
 
         // Assert - Check that IOptionsSnapshot picks up the database values
         using var scope = _host.Services.CreateScope();
         var embeddingSettings = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<EmbeddingSettings>>();
-        embeddingSettings.Value.ApiUrl.ToString().TrimEnd('/').Should().Be(customApiUrl);
-        embeddingSettings.Value.Model.Should().Be(customModel);
+        Assert.Equal(customApiUrl, embeddingSettings.Value.ApiUrl.ToString().TrimEnd('/'));
+        Assert.Equal(customModel, embeddingSettings.Value.Model);
     }
 
     [Fact]
@@ -169,14 +168,14 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
 
         // Assert - Check that configuration was updated from database
         var config = _host.Services.GetRequiredService<IConfiguration>();
-        config["LLM:ApiUrl"].Should().Be(customApiUrl);
-        config["LLM:Model"].Should().Be(customModel);
+        Assert.Equal(customApiUrl, config["LLM:ApiUrl"]);
+        Assert.Equal(customModel, config["LLM:Model"]);
 
         // Assert - Check that IOptionsSnapshot picks up the database values
         using var scope = _host.Services.CreateScope();
         var llmSettings = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<LlmSettings>>();
-        llmSettings.Value.ApiUrl.ToString().TrimEnd('/').Should().Be(customApiUrl);
-        llmSettings.Value.Model.Should().Be(customModel);
+        Assert.Equal(customApiUrl, llmSettings.Value.ApiUrl.ToString().TrimEnd('/'));
+        Assert.Equal(customModel, llmSettings.Value.Model);
     }
 
     [Fact]
@@ -201,10 +200,10 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
         var storage = _host.Services.GetRequiredService<IStorage>();
         var embeddingProvider = await storage.GetActiveProviderAsync(ProviderTypes.Embedding);
 
-        embeddingProvider.Should().NotBeNull();
+        Assert.NotNull(embeddingProvider);
         var config = embeddingProvider!.Config.RootElement;
-        config.GetProperty("apiUrl").GetString().Should().Be(envApiUrl);
-        config.GetProperty("model").GetString().Should().Be(envModel);
+        Assert.Equal(envApiUrl, config.GetProperty("apiUrl").GetString());
+        Assert.Equal(envModel, config.GetProperty("model").GetString());
     }
 
     [Fact]
@@ -224,12 +223,12 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
 
         // Verify initial settings were loaded
         var config = _host.Services.GetRequiredService<IConfiguration>();
-        config["Embeddings:Model"].Should().Be(initialModel);
+        Assert.Equal(initialModel, config["Embeddings:Model"]);
 
         // Act - Update provider settings in database (simulating UI change)
         var storage = _host.Services.GetRequiredService<IStorage>();
         var existingProvider = await storage.GetActiveProviderAsync(ProviderTypes.Embedding);
-        existingProvider.Should().NotBeNull();
+        Assert.NotNull(existingProvider);
 
         var updatedModel = "nomic-embed-text";
         var updatedProvider = new ProviderSettings
@@ -255,7 +254,7 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
         // Assert - New scope should get updated settings via IOptionsSnapshot
         using var scope = _host.Services.CreateScope();
         var embeddingSettings = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<EmbeddingSettings>>();
-        embeddingSettings.Value.Model.Should().Be(updatedModel);
+        Assert.Equal(updatedModel, embeddingSettings.Value.Model);
     }
 
     [Fact]
@@ -301,16 +300,16 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
         var storage = _host.Services.GetRequiredService<IStorage>();
         var embeddingProvider = await storage.GetActiveProviderAsync(ProviderTypes.Embedding);
 
-        embeddingProvider.Should().NotBeNull();
+        Assert.NotNull(embeddingProvider);
         var config = embeddingProvider!.Config.RootElement;
 
         // The localhost default should have been overridden with environment config
-        config.GetProperty("apiUrl").GetString().Should().Be(productionApiUrl);
+        Assert.Equal(productionApiUrl, config.GetProperty("apiUrl").GetString());
 
         // IOptionsSnapshot should also reflect the updated values
         using var scope = _host.Services.CreateScope();
         var embeddingSettings = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<EmbeddingSettings>>();
-        embeddingSettings.Value.ApiUrl.ToString().TrimEnd('/').Should().Be(productionApiUrl.TrimEnd('/'));
+        Assert.Equal(productionApiUrl.TrimEnd('/'), embeddingSettings.Value.ApiUrl.ToString().TrimEnd('/'));
     }
 
     [Fact]
@@ -332,9 +331,9 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
 
         // Verify initial model was set
         var initialProvider = await storage.GetActiveProviderAsync(ProviderTypes.Embedding);
-        initialProvider.Should().NotBeNull();
+        Assert.NotNull(initialProvider);
         var initialConfig = initialProvider!.Config.RootElement;
-        initialConfig.GetProperty("model").GetString().Should().Be(initialModel);
+        Assert.Equal(initialModel, initialConfig.GetProperty("model").GetString());
 
         // Act - Change to a different model
         var newModel = "nomic-embed-text";
@@ -357,12 +356,12 @@ public class ProviderSettingsSyncTests : IAsyncLifetime
 
         // Assert - The model should be detected as changed in the database
         var finalProvider = await storage.GetActiveProviderAsync(ProviderTypes.Embedding);
-        finalProvider.Should().NotBeNull();
+        Assert.NotNull(finalProvider);
         var finalConfig = finalProvider!.Config.RootElement;
-        finalConfig.GetProperty("model").GetString().Should().Be(newModel);
+        Assert.Equal(newModel, finalConfig.GetProperty("model").GetString());
 
         // The previous model was different
-        initialModel.Should().NotBe(newModel);
+        Assert.NotEqual(newModel, initialModel);
     }
 }
 

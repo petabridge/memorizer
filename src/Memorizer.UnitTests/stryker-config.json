@@ -7,6 +7,7 @@
       "**/Services/SearchQualityMetrics.cs"
     ],
     "reporters": ["html", "progress", "json"],
+    "test-runner": "mtp",
     "thresholds": { "high": 100, "low": 90, "break": 90 }
   }
 }

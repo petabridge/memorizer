@@ -1,6 +1,6 @@
 using Memorizer.Settings;
 using Microsoft.Extensions.Configuration;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Memorizer.IntegrationTests;
 

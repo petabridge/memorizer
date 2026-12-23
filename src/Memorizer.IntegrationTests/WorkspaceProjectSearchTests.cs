@@ -8,7 +8,7 @@ using Memorizer.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Memorizer.IntegrationTests;
 
@@ -110,11 +110,15 @@ public class WorkspaceProjectSearchTests : IDisposable
         var upper = await storage.SearchWorkspacesAsync("TESTWORKSPACE", cancellationToken: default);
         var mixed = await storage.SearchWorkspacesAsync("TeStWoRkSpAcE", cancellationToken: default);
 
-        // Assert
-        Assert.Single(lower);
-        Assert.Single(upper);
-        Assert.Single(mixed);
-        Assert.Equal(workspace.Id, lower[0].Workspace.Id);
+        // Assert — other tests share this container and may leave workspaces behind, and
+        // SearchWorkspacesAsync also returns semantic (FTS/vector) matches, so the result
+        // set isn't just our workspace. What case-insensitivity means here is that all
+        // three casings find our workspace. (Don't compare the full ID sets across casings:
+        // the vector leg embeds the raw query string, so different casings can rank
+        // different neighbours into the top-N.)
+        Assert.Contains(lower, r => r.Workspace.Id == workspace.Id);
+        Assert.Contains(upper, r => r.Workspace.Id == workspace.Id);
+        Assert.Contains(mixed, r => r.Workspace.Id == workspace.Id);
 
         _output.WriteLine("Case-insensitive search works correctly");
 

@@ -5,7 +5,7 @@ using Memorizer.Actors;
 using Memorizer.Models;
 using Memorizer.Models.ValueTypes;
 using Pgvector;
-using Xunit.Abstractions;
+using Xunit;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
 using System.Linq;

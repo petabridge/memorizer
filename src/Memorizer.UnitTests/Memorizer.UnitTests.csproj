@@ -7,12 +7,15 @@
         <IsPackable>false</IsPackable>
         <EnableSdkContainerSupport>false</EnableSdkContainerSupport>
         <RootNamespace>Memorizer.UnitTests</RootNamespace>
+        <!-- xunit v3 analyzer: prefer TestContext.Current.CancellationToken on calls that accept one.
+             Suppressed for the v3 migration; adopting it is a follow-up. -->
+        <NoWarn>$(NoWarn);xUnit1051</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="coverlet.collector" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
-        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.v3" />
         <PackageReference Include="xunit.runner.visualstudio" />
     </ItemGroup>
 

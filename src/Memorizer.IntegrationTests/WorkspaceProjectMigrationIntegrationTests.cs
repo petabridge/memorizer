@@ -3,7 +3,7 @@ using Memorizer.Models.Enums;
 using Memorizer.Models.ValueTypes;
 using Memorizer.Services;
 using Npgsql;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Memorizer.IntegrationTests;
 
@@ -286,17 +286,27 @@ public class WorkspaceProjectMigrationIntegrationTests
         await using var conn = new NpgsqlConnection(_fixture.PostgresConnectionString);
         await conn.OpenAsync();
 
-        // Check that any existing memories have the default owner (Unfiled workspace)
+        // Migration 014 adds owner_type/owner_id with defaults pointing at the Unfiled
+        // workspace, so rows that existed before the migration get that owner. Other
+        // integration tests share this container and legitimately create workspace- and
+        // project-owned memories, so assert the column defaults the migration establishes
+        // rather than assuming the whole table is still in its post-migration state.
         await using var cmd = new NpgsqlCommand(@"
-            SELECT COUNT(*)
-            FROM memories
-            WHERE owner_type != 0 OR owner_id != '00000000-0000-0000-0000-000000000000'", conn);
+            SELECT column_name, column_default
+            FROM information_schema.columns
+            WHERE table_name = 'memories'
+              AND column_name IN ('owner_type', 'owner_id')", conn);
 
-        var nonDefaultCount = Convert.ToInt64(await cmd.ExecuteScalarAsync());
+        var defaults = new Dictionary<string, string>();
+        await using (var reader = await cmd.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+                defaults[reader.GetString(0)] = reader.IsDBNull(1) ? "" : reader.GetString(1);
+        }
 
-        // All memories should default to Unfiled workspace (owner_type=0, owner_id=Guid.Empty)
-        Assert.Equal(0, nonDefaultCount);
-        _output.WriteLine("All existing memories have default owner (Unfiled workspace)");
+        Assert.Equal("0", defaults["owner_type"]);
+        Assert.Contains("00000000-0000-0000-0000-000000000000", defaults["owner_id"]);
+        _output.WriteLine("owner_type/owner_id default to the Unfiled workspace (owner_type=0, owner_id=Guid.Empty)");
     }
 
     [Fact]

@@ -44,7 +44,7 @@ public class DimensionMigrationTestFixture : IAsyncLifetime
             .Build();
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await PostgresContainer.StartAsync();
 
@@ -143,7 +143,7 @@ public class DimensionMigrationTestFixture : IAsyncLifetime
         }
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await PostgresContainer.DisposeAsync();
     }
