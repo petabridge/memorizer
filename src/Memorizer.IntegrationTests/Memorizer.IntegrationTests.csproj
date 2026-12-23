@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -7,6 +7,9 @@
         <IsPackable>false</IsPackable>
         <EnableSdkContainerSupport>false</EnableSdkContainerSupport>
         <RootNamespace>Memorizer.IntegrationTests</RootNamespace>
+        <!-- xunit v3 analyzer: prefer TestContext.Current.CancellationToken on calls that accept one.
+             Suppressed for the v3 migration; adopting it is a follow-up. -->
+        <NoWarn>$(NoWarn);xUnit1051</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
@@ -20,7 +23,7 @@
         <!-- Direct reference forces the patched SSH.NET (2026.0.0) over the vulnerable
              transitive version pulled in by Testcontainers. See GHSA-q939-rpr3-3284. -->
         <PackageReference Include="SSH.NET" />
-        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.v3" />
         <PackageReference Include="xunit.runner.visualstudio" />
         <PackageReference Include="Akka.Hosting.TestKit" />
     </ItemGroup>

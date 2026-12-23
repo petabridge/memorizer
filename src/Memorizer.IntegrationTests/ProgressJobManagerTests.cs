@@ -7,7 +7,7 @@ using Memorizer.Actors;
 using Memorizer.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Memorizer.IntegrationTests;
 

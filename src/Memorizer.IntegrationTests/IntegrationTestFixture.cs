@@ -40,7 +40,7 @@ public class IntegrationTestFixture : IAsyncLifetime
             .Build();
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         // Start containers
         await Task.WhenAll(
@@ -103,7 +103,7 @@ public class IntegrationTestFixture : IAsyncLifetime
         }
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await Task.WhenAll(
             PostgresContainer.DisposeAsync().AsTask(),

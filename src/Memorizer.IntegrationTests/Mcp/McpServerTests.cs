@@ -2,7 +2,7 @@ using Memorizer.IntegrationTests.Mcp;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using ModelContextProtocol.Protocol;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Memorizer.IntegrationTests;
 
@@ -26,7 +26,7 @@ public sealed class McpServerTests : IAsyncLifetime
         _output = output;
     }
 
-    public Task InitializeAsync()
+    public ValueTask InitializeAsync()
     {
         _factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
@@ -42,13 +42,13 @@ public sealed class McpServerTests : IAsyncLifetime
                     });
                 });
             });
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         _factory?.Dispose();
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     private Task<McpTestClient> ConnectAsync(CancellationToken ct) =>

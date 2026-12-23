@@ -11,7 +11,7 @@ using Memorizer.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pgvector;
-using Xunit.Abstractions;
+using Xunit;
 using SimilarMemory = Memorizer.Models.SimilarMemory;
 
 namespace Memorizer.IntegrationTests;
