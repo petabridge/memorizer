@@ -8,6 +8,7 @@ using Memorizer.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using Xunit;
 
 namespace Memorizer.IntegrationTests;
@@ -124,6 +125,54 @@ public class WorkspaceProjectSearchTests : IDisposable
 
         // Cleanup
         await storage.DeleteWorkspaceAsync(workspace.Id, default);
+    }
+
+    [Fact]
+    public async Task SearchWorkspaces_IlikeFallback_IsCaseInsensitive()
+    {
+        var storage = _services.GetRequiredService<IStorage>();
+
+        // Insert a workspace directly, bypassing CreateWorkspaceAsync — that method seeds a
+        // system memory, which makes the semantic leg match and skips the ILIKE fallback.
+        // A workspace with no system memory exercises the fallback path in isolation.
+        var workspaceId = Guid.NewGuid();
+        var name = $"FallbackProbe-{workspaceId:N}";
+        var slug = $"fallback-probe-{workspaceId:N}";
+
+        await using (var conn = new NpgsqlConnection(_fixture.PostgresConnectionString))
+        {
+            await conn.OpenAsync();
+            await using var insert = new NpgsqlCommand(@"
+                INSERT INTO workspaces (id, name, slug, description, is_system)
+                VALUES (@id, @name, @slug, 'ILIKE fallback probe', false)", conn);
+            insert.Parameters.AddWithValue("id", workspaceId);
+            insert.Parameters.AddWithValue("name", name);
+            insert.Parameters.AddWithValue("slug", slug);
+            await insert.ExecuteNonQueryAsync();
+        }
+
+        try
+        {
+            // Act: search with different casings of the workspace name
+            var lower = await storage.SearchWorkspacesAsync(name.ToLowerInvariant(), cancellationToken: default);
+            var upper = await storage.SearchWorkspacesAsync(name.ToUpperInvariant(), cancellationToken: default);
+            var mixed = await storage.SearchWorkspacesAsync("fAlLbAcKpRoBe", cancellationToken: default);
+
+            // Assert: the ILIKE fallback finds the workspace regardless of casing
+            Assert.Contains(lower, r => r.Workspace.Id == new WorkspaceId(workspaceId));
+            Assert.Contains(upper, r => r.Workspace.Id == new WorkspaceId(workspaceId));
+            Assert.Contains(mixed, r => r.Workspace.Id == new WorkspaceId(workspaceId));
+
+            _output.WriteLine("ILIKE fallback is case-insensitive");
+        }
+        finally
+        {
+            await using var conn = new NpgsqlConnection(_fixture.PostgresConnectionString);
+            await conn.OpenAsync();
+            await using var cleanup = new NpgsqlCommand("DELETE FROM workspaces WHERE id = @id", conn);
+            cleanup.Parameters.AddWithValue("id", workspaceId);
+            await cleanup.ExecuteNonQueryAsync();
+        }
     }
 
     [Fact]
