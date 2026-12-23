@@ -113,16 +113,12 @@ public class WorkspaceProjectSearchTests : IDisposable
         // Assert — other tests share this container and may leave workspaces behind, and
         // SearchWorkspacesAsync also returns semantic (FTS/vector) matches, so the result
         // set isn't just our workspace. What case-insensitivity means here is that all
-        // three casings find our workspace and return the same set of workspace IDs.
+        // three casings find our workspace. (Don't compare the full ID sets across casings:
+        // the vector leg embeds the raw query string, so different casings can rank
+        // different neighbours into the top-N.)
         Assert.Contains(lower, r => r.Workspace.Id == workspace.Id);
         Assert.Contains(upper, r => r.Workspace.Id == workspace.Id);
         Assert.Contains(mixed, r => r.Workspace.Id == workspace.Id);
-
-        var lowerIds = lower.Select(r => r.Workspace.Id).OrderBy(id => id.Value).ToList();
-        var upperIds = upper.Select(r => r.Workspace.Id).OrderBy(id => id.Value).ToList();
-        var mixedIds = mixed.Select(r => r.Workspace.Id).OrderBy(id => id.Value).ToList();
-        Assert.Equal(lowerIds, upperIds);
-        Assert.Equal(lowerIds, mixedIds);
 
         _output.WriteLine("Case-insensitive search works correctly");
 

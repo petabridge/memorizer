@@ -44,6 +44,10 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
     <PackageVersion Include="Akka.Hosting" Version="1.5.76" />
     <PackageVersion Include="Akka.Hosting.TestKit" Version="1.5.76" />
+    <!-- Akka.Persistence.Sql.Hosting 1.5.73 is the latest stable and pins Akka.Persistence.Hosting
+         1.5.73; pin Persistence.Hosting to 1.5.76 so the main project resolves the same
+         Akka.Persistence version as the integration tests (which get 1.5.76 via TestKit). -->
+    <PackageVersion Include="Akka.Persistence.Hosting" Version="1.5.76" />
     <PackageVersion Include="Akka.Persistence.Sql.Hosting" Version="1.5.73" />
     <PackageVersion Include="Akka.Streams" Version="1.5.76" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(MsftVersion)" />

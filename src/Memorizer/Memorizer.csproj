@@ -37,6 +37,7 @@
 
     <ItemGroup>
         <PackageReference Include="Akka.Hosting" />
+        <PackageReference Include="Akka.Persistence.Hosting" />
         <PackageReference Include="Akka.Persistence.Sql.Hosting" />
         <PackageReference Include="Akka.Streams" />
         <PackageReference Include="AspNetCore.HealthChecks.NpgSql" />
